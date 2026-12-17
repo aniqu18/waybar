@@ -1,6 +1,6 @@
 * {
     /* `otf-font-awesome` is required to be installed for icons */
-    font-family: FontAwesome, Roboto, Helvetica, Arial, sans-serif;
+    font-family: FontAwesome, Roboto, Helvetica, Arial, "JetBrainsMono Nerd Font", sans-serif;
     font-size: 13px;
 }
 
@@ -324,4 +324,37 @@ label:focus {
 
 #privacy-item.audio-out {
     background-color: #0069d4;
+}
+
+/* Spotify (mpris) */
+#mpris {
+    padding: 0 10px;
+    color: #1db954;
+}
+#mpris.paused {
+    color: #888888;
+}
+
+/* GPU */
+#custom-gpu {
+    padding: 0 10px;
+}
+#custom-gpu.busy {
+    color: #f0c674;
+}
+#custom-gpu.hot,
+#custom-gpu.error {
+    color: #f53c3c;
+}
+
+/* Bluetooth */
+#bluetooth {
+    padding: 0 10px;
+}
+#bluetooth.connected {
+    color: #4f9dff;
+}
+#bluetooth.off,
+#bluetooth.disabled {
+    color: #888888;
 }

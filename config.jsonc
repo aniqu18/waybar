@@ -1,5 +1,8 @@
 // -*- mode: jsonc -*-
 {
+    // Per-machine settings (sensor paths etc.), gitignored. Optional: a
+    // missing file only logs a warning.
+    "include": ["$HOME/.config/waybar/local.jsonc"],
     // Workspaces: each monitor has its own IDs (1-10, 11-20, ..., see ~/.config/hypr/ws.sh), shown as 1-10
     "hyprland/workspaces": {
         "format": "{icon}",
@@ -13,7 +16,7 @@
     // Choose the order of the modules
     "modules-left": [
         "hyprland/workspaces",
-        "custom/media"
+        "mpris"
     ],
     "modules-center": [
         "hyprland/window"
@@ -22,9 +25,11 @@
         "mpd",
         "idle_inhibitor",
         "pulseaudio",
+        "bluetooth",
         "network",
         "power-profiles-daemon",
         "cpu",
+        "custom/gpu",
         "memory",
         "temperature",
         "backlight",
@@ -196,6 +201,41 @@
         "on-click": "pavucontrol",
         "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
     },
+    // Spotify via MPRIS (built in, no script). Click: play/pause, right-click: next, scroll: next/prev
+    "mpris": {
+        "player": "spotify",
+        "format": "{player_icon} {artist} - {title}",
+        "format-paused": "{status_icon} <i>{artist} - {title}</i>",
+        "format-stopped": "",
+        "max-length": 50,
+        "player-icons": { "spotify": "", "default": "🎜" },
+        "status-icons": { "paused": "⏸" },
+        "tooltip-format": "{artist} - {title}\n{album}  ({position}/{length})",
+        "on-click-right": "playerctl -p spotify next",
+        "on-scroll-up": "playerctl -p spotify next",
+        "on-scroll-down": "playerctl -p spotify previous"
+    },
+    // Bluetooth. Click: manager, right-click: toggle power. Hover lists connected devices.
+    "bluetooth": {
+        "format": "",
+        "format-off": "󰂲",
+        "format-disabled": "󰂲",
+        "format-connected": " {num_connections}",
+        "format-connected-battery": " {device_alias} {device_battery_percentage}%",
+        "tooltip-format": "{controller_alias}\t{controller_address}\n{status}",
+        "tooltip-format-connected": "{controller_alias}\t{controller_address}\n\n{device_enumerate}",
+        "tooltip-format-enumerate-connected": "{device_alias}\t{device_address}",
+        "tooltip-format-enumerate-connected-battery": "{device_alias}\t{device_battery_percentage}%",
+        "on-click": "blueman-manager",
+        "on-click-right": "bluetoothctl show | grep -q 'Powered: yes' && bluetoothctl power off || bluetoothctl power on"
+    },
+    // NVIDIA GPU usage; hover for temp / VRAM / power. Click opens nvtop if installed.
+    "custom/gpu": {
+        "exec": "$HOME/.config/waybar/gpu.sh",
+        "return-type": "json",
+        "interval": 3,
+        "on-click": "kitty -e nvtop"
+    },
     "custom/media": {
         "format": "{icon} {text}",
         "return-type": "json",
@@ -212,12 +252,14 @@
         "format" : "⏻ ",
 		"tooltip": false,
 		"menu": "on-click",
-		"menu-file": "/usr/share/waybar/custom_modules/power_menu.xml", // Menu file in resources folder
+		"menu-file": "$HOME/.config/waybar/power_menu.xml", // in this repo (Arch doesn't ship waybar's example file)
 		"menu-actions": {
-			"shutdown": "systemctl poweroff",
-			"reboot": "systemctl reboot",
+			"lock": "loginctl lock-session",
+			// Hyprland 0.55+ (Lua) first, then the old dispatcher for older versions
+			"logout": "hyprctl eval 'hl.dispatch(hl.dsp.exit())' | grep -q ok || hyprctl dispatch exit",
 			"suspend": "systemctl suspend",
-			"hibernate": "systemctl hibernate"
+			"reboot": "systemctl reboot",
+			"shutdown": "systemctl poweroff"
 		}
     }
 }
